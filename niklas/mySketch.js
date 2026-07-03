@@ -8,7 +8,7 @@ const velY = 1; // Range: 0.5 to 10
 const velX = 1; // Range: 0.5 to 10
 
 function preload() {
-  img = loadImage("niklas.png");
+  img = loadImage("niklas.jpg");
 }
 
 function setup() {
