@@ -58,7 +58,7 @@ class Particle {
     this.past.set(this.pos.x, this.pos.y);
 
     // Advance position using global static velocity
-    this.pos.add(p5.Vector.mult(this.vel.x, this.vel.y));
+    this.pos.add(this.vel);
 
     // Ensure we don't sample outside image boundaries
     let sampleX = constrain(floor(this.pos.x), 0, img.width - 1);
