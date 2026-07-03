@@ -15,6 +15,7 @@ function setup() {
   // Defensive check: If the image fails to load, create a fallback canvas
   if (img) {
     img.resize(0, 800);
+    img.loadPixels();
     createCanvas(img.width, img.height);
   } else {
     createCanvas(800, 800);
@@ -22,6 +23,7 @@ function setup() {
 
   colorMode(HSB, 255);
   edgeColour = color(random(255), 255, 255, 10);
+  colorMode(RGB, 255);
 
   // Initialize particles
   for (let i = 0; i < 1000; i++) {
@@ -46,6 +48,13 @@ function draw() {
   }
 }
 
+// Read brightness (max of r/g/b, as p5's brightness() does) straight from
+// the preloaded pixel array — avoids a canvas readback per particle per frame
+function brightnessAt(x, y) {
+  const i = 4 * (y * img.width + x);
+  return max(img.pixels[i], img.pixels[i + 1], img.pixels[i + 2]);
+}
+
 class Particle {
   constructor() {
     this.pos = createVector(0, random(height));
@@ -64,10 +73,7 @@ class Particle {
     let sampleX = constrain(floor(this.pos.x), 0, img.width - 1);
     let sampleY = constrain(floor(this.pos.y), 0, img.height - 1);
 
-    // Read brightness in local RGB context
-    colorMode(RGB, 255);
-    let pixelColor = img.get(sampleX, sampleY);
-    let ratio = brightness(pixelColor) / 255;
+    let ratio = brightnessAt(sampleX, sampleY) / 255;
 
     // Turn velocity vector using global static curliness
     let angleRange = HALF_PI * pow(ratio, 3 - curliness);
